@@ -23,8 +23,10 @@ class VaultBridge(
     private val vault: KeyVault,
     /** 지금 이 브리지가 붙은 WebView가 열고 있는 주소. */
     private val currentUrl: () -> String?,
-    private val openSettings: () -> Unit,
-    private val mainHandler: Handler = Handler(Looper.getMainLooper())
+    /** 설정 화면을 여는 동작(액티비티가 넘긴다) — 아래 [openSettings]와 이름이 겹치지 않게 둔다. */
+    private val openSettingsScreen: () -> Unit,
+    /** UI 스레드로 넘기는 방법 — 테스트에서는 바로 실행하도록 바꿔 끼운다. */
+    private val post: (Runnable) -> Unit = { runnable -> Handler(Looper.getMainLooper()).post(runnable) }
 ) {
 
     /** 믿는 출처의 화면인지 — 페이지가 스스로 확인할 수 있게 노출한다. */
@@ -52,7 +54,7 @@ class VaultBridge(
     @JavascriptInterface
     fun openSettings() {
         if (!isTrusted()) return
-        mainHandler.post { openSettings() }
+        post { openSettingsScreen() }
     }
 
     /** 브리지 규약 버전 — 나중에 페이지가 기능 유무를 확인할 때 쓴다. */

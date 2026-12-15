@@ -1,13 +1,11 @@
 package com.daeguru.yujahub
 
-import android.os.Looper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -31,7 +29,14 @@ class VaultBridgeTest {
     )
 
     private fun bridge(url: String?, onOpenSettings: () -> Unit = {}) =
-        VaultBridge(vault = vault, currentUrl = { url }, openSettings = onOpenSettings)
+        VaultBridge(
+            vault = vault,
+            currentUrl = { url },
+            openSettingsScreen = onOpenSettings,
+            // JS 브리지는 백그라운드 스레드에서 부르므로 UI 스레드로 넘겨 실행한다.
+            // 테스트에서는 그 넘김을 바로 실행해 확인한다.
+            post = { runnable -> runnable.run() }
+        )
 
     @Test
     fun trustedPageGetsTheKeys() {
@@ -75,17 +80,23 @@ class VaultBridgeTest {
     fun openSettingsIsRefusedForUntrustedPages() {
         var opened = false
         bridge("https://evil.example.com/") { opened = true }.openSettings()
-        shadowOf(Looper.getMainLooper()).idle()
         assertFalse(opened)
     }
 
     @Test
-    fun openSettingsFromTrustedPageRunsOnMainThread() {
+    fun openSettingsFromTrustedPageOpensTheVaultScreen() {
         var opened = false
         bridge("https://daegu-agent-crew.github.io/yuja-hub/") { opened = true }.openSettings()
-        // JS 브리지는 백그라운드 스레드에서 부르므로 UI 스레드로 넘겨 실행한다.
-        shadowOf(Looper.getMainLooper()).idle()
         assertTrue(opened)
+    }
+
+    @Test
+    fun openSettingsIsHandedToTheUiThread() {
+        // 브리지는 UI 스레드가 아니므로, 실제 앱에서는 Handler로 넘긴다. 넘김이 있는지만 확인한다.
+        var posted = 0
+        val bridge = VaultBridge(vault, { "https://sfex11.github.io/" }, {}, { runnable -> posted++; runnable.run() })
+        bridge.openSettings()
+        assertEquals(1, posted)
     }
 
     @Test

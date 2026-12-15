@@ -427,7 +427,7 @@ class MainActivity : AppCompatActivity() {
             VaultBridge(
                 vault = vault,
                 currentUrl = { webUrlOf(web) },
-                openSettings = { openVaultSettings() }
+                openSettingsScreen = { openVaultSettings() }
             ),
             VaultBridge.NAME
         )
