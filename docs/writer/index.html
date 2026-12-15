@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AI와 글쓰기 · 유자 허브</title>
+<style>
+  :root { color-scheme: light dark; --brand:#1F4FD8; --bg:#FCFCFF; --card:#FFFFFF; --text:#14161C; --muted:#5B6070; --line:#E3E5EE; --chip:#EEF1FA; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0F1116; --card:#171A22; --text:#ECEEF4; --muted:#A2A8B8; --line:#262B36; --chip:#1D2230; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 -apple-system,"Noto Sans KR",system-ui,sans-serif; padding-bottom:40px; }
+  header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; gap:10px; z-index:5; }
+  h1 { font-size:16px; margin:0; flex:1; letter-spacing:-.01em; }
+  .vault { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:4px 10px; background:var(--chip); color:var(--muted); cursor:pointer; }
+  .vault.on { color:var(--brand); border-color:var(--brand); }
+  main { padding:14px 16px; max-width:760px; margin:0 auto; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+  h2 { font-size:12px; color:var(--brand); letter-spacing:.05em; margin:0 0 8px; text-transform:uppercase; }
+  .handoff { border-color:var(--brand); background:linear-gradient(0deg, rgba(31,79,216,.06), rgba(31,79,216,.06)), var(--card); }
+  .handoff .src { font-size:12px; color:var(--muted); word-break:break-all; }
+  .handoff .body { font-size:13px; margin-top:6px; max-height:120px; overflow:auto; white-space:pre-wrap; }
+  .handoff .row { display:flex; gap:8px; margin-top:10px; }
+  textarea, input[type=text] { width:100%; font:inherit; color:inherit; background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:11px 12px; resize:vertical; }
+  textarea { min-height:76px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  button { font:inherit; font-weight:600; border-radius:12px; border:1px solid var(--brand); background:var(--brand); color:#fff; padding:11px 14px; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--brand); }
+  button.small { padding:7px 11px; font-size:12.5px; }
+  button:disabled { opacity:.45; cursor:default; }
+  .opt { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; cursor:pointer; }
+  .opt.on { border-color:var(--brand); background:rgba(31,79,216,.06); }
+  .opt input { margin-top:4px; }
+  .opt .ol { font-weight:700; font-size:13.5px; }
+  .opt .od { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  pre.draft { white-space:pre-wrap; font:14px/1.75 inherit; background:var(--chip); border:1px solid var(--line); border-radius:12px; padding:13px; margin:0; }
+  .err { color:#C0392B; font-size:12.5px; }
+  .status { font-size:12px; color:var(--muted); min-height:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>✍️ AI와 글쓰기 <span class="muted" style="font-weight:400">· 유자 허브 슬롯</span></h1>
+  <button id="vault" class="vault" type="button">금고 확인 중…</button>
+</header>
+
+<main>
+  <section id="handoff" class="handoff" hidden></section>
+
+  <section>
+    <h2>1 · 한 줄 주제</h2>
+    <input id="topic" type="text" placeholder="한 줄만 — 주제, 최근에 겪은 일, 쓰고 싶은 것" autocomplete="off" />
+    <p class="muted" id="hint" style="margin:8px 0 0">리더에서 「✍️ 이 글로 글쓰기」를 누르면 참고자료가 여기에 채워집니다.</p>
+  </section>
+
+  <section>
+    <h2>2 · AI가 먼저 던지는 재료</h2>
+    <div class="row" style="margin-bottom:10px">
+      <button id="suggest" class="small" type="button">재료 3개 제안</button>
+      <span class="status" id="sugStatus"></span>
+    </div>
+    <div id="opts"></div>
+  </section>
+
+  <section>
+    <h2>3 · 초안</h2>
+    <div class="row" style="margin-bottom:10px">
+      <button id="draft" type="button">초안 쓰기</button>
+      <button id="copy" class="ghost small" type="button" hidden>복사</button>
+      <span class="status" id="draftStatus"></span>
+    </div>
+    <pre class="draft" id="out" hidden></pre>
+    <p class="err" id="err" hidden></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var LS = 'yuja-hub-writer:v1';
+  var MODELS = ['gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash'];
+  var state = { topic: '', reference: null, options: [], picked: [], draft: '' };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var vaultBtn = $('vault'), handoffBox = $('handoff'), topicEl = $('topic'),
+      optsEl = $('opts'), outEl = $('out'), errEl = $('err'),
+      sugStatus = $('sugStatus'), draftStatus = $('draftStatus');
+
+  /* ── 저장 ── */
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      state.topic = d.topic || '';
+      state.reference = d.reference || null;
+      state.options = d.options || [];
+      state.picked = d.picked || [];
+      state.draft = d.draft || '';
+    } catch (e) {}
+  }
+  function save() {
+    try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ── 금고 (window.YujaVault) ── */
+  function vault() { return window.YujaVault || null; }
+  function geminiKey() {
+    try { return vault() && vault().hasKeys() ? (vault().getGeminiKey() || '') : ''; } catch (e) { return ''; }
+  }
+  function refreshVault() {
+    var v = vault();
+    var has = false;
+    try { has = !!(v && v.hasKeys && v.hasKeys()); } catch (e) {}
+    vaultBtn.textContent = has ? '🔐 금고 연결됨' : '키 없음 · 설정';
+    vaultBtn.className = 'vault' + (has ? ' on' : '');
+  }
+  vaultBtn.onclick = function () {
+    var v = vault();
+    if (v && v.openSettings) { try { v.openSettings(); return; } catch (e) {} }
+    alert('유자 허브 앱의 설정(키 금고)에서 Gemini 키를 넣어 주세요.');
+  };
+
+  /* ── 리더에서 넘어온 참고자료 ── */
+  function readHandoff() {
+    var data = null;
+    try {
+      if (window.YujaHandoff && window.YujaHandoff.has && window.YujaHandoff.has()) {
+        data = JSON.parse(window.YujaHandoff.getPayload());
+      }
+    } catch (e) {}
+    if (!data) { try { data = window.__YUJA_HANDOFF__ || null; } catch (e) {} }
+    if (!data) {
+      try {
+        var raw = localStorage.getItem('yuja:handoff');
+        if (raw) data = JSON.parse(raw);
+      } catch (e) {}
+    }
+    if (!data) {
+      try {
+        var p = new URLSearchParams(location.search);
+        if (p.get('yuja_title') || p.get('yuja_url')) {
+          data = { title: p.get('yuja_title') || '', url: p.get('yuja_url') || '', text: '' };
+        }
+      } catch (e) {}
+    }
+    if (data && (data.title || data.url || data.text)) {
+      state.reference = data;
+      save();
+    }
+  }
+
+  function renderHandoff() {
+    var r = state.reference;
+    if (!r) { handoffBox.hidden = true; return; }
+    handoffBox.hidden = false;
+    handoffBox.innerHTML = '';
+    var h = document.createElement('h2');
+    h.textContent = '리더에서 넘어온 참고자료';
+    var t = document.createElement('div');
+    t.style.fontWeight = '700';
+    t.textContent = r.title || '(제목 없음)';
+    var u = document.createElement('div');
+    u.className = 'src';
+    u.textContent = r.url || '';
+    handoffBox.appendChild(h);
+    handoffBox.appendChild(t);
+    handoffBox.appendChild(u);
+    if (r.text) {
+      var b = document.createElement('div');
+      b.className = 'body';
+      b.textContent = r.text;
+      handoffBox.appendChild(b);
+    }
+    var row = document.createElement('div');
+    row.className = 'row';
+    var use = document.createElement('button');
+    use.className = 'small';
+    use.type = 'button';
+    use.textContent = '이 자료로 주제 채우기';
+    use.onclick = function () {
+      topicEl.value = referenceTopic(r);
+      state.topic = topicEl.value;
+      save();
+    };
+    var clear = document.createElement('button');
+    clear.className = 'ghost small';
+    clear.type = 'button';
+    clear.textContent = '참고자료 지우기';
+    clear.onclick = function () { state.reference = null; save(); renderHandoff(); };
+    row.appendChild(use);
+    row.appendChild(clear);
+    handoffBox.appendChild(row);
+    if (!topicEl.value) { topicEl.value = referenceTopic(r); state.topic = topicEl.value; save(); }
+  }
+
+  function referenceTopic(r) {
+    var head = (r.title || r.url || '').trim();
+    if (head.length > 70) head = head.slice(0, 70) + '…';
+    return '이 글 참고해서 쓰기 — ' + head;
+  }
+
+  /* ── Gemini ── */
+  function errBox(msg) {
+    if (!msg) { errEl.hidden = true; errEl.textContent = ''; return; }
+    errEl.hidden = false;
+    errEl.textContent = msg;
+  }
+
+  async function ask(prompt) {
+    var key = geminiKey();
+    if (!key) {
+      errBox('금고에 Gemini 키가 없습니다. 위의 「키 없음 · 설정」을 눌러 한 번만 넣어 주세요.');
+      throw new Error('no_key');
+    }
+    errBox('');
+    var lastError = '';
+    for (var i = 0; i < MODELS.length; i++) {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[i] + ':generateContent';
+      var res;
+      try {
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+      } catch (e) {
+        lastError = '네트워크: ' + e.message;
+        continue;
+      }
+      if (res.ok) {
+        var data = await res.json();
+        var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+        return parts.map(function (p) { return p.text || ''; }).join('').trim();
+      }
+      lastError = 'HTTP ' + res.status;
+      if (res.status !== 404) break;
+    }
+    throw new Error(lastError);
+  }
+
+  function materialBlock() {
+    var r = state.reference;
+    if (!r) return '(참고자료 없음)';
+    var text = (r.text || '').slice(0, 3000);
+    return '제목: ' + (r.title || '') + '\n주소: ' + (r.url || '') + '\n본문: ' + text;
+  }
+
+  /* ── 1) 재료 3개 ── */
+  $('suggest').onclick = async function () {
+    state.topic = topicEl.value.trim();
+    save();
+    if (!state.topic) { errBox('한 줄 주제를 먼저 적어 주세요.'); return; }
+    sugStatus.textContent = '재료 고르는 중…';
+    errBox('');
+    try {
+      var text = await ask(
+        '너는 사용자의 전속 칼럼니스트다. 아래 주제와 참고자료로 글을 쓸 때, ' +
+        '서로 다른 각도의 재료 3개를 제안하라. 각 항목은 {"label":"짧은 제목","detail":"한 문장 근거"} 형태의 JSON 배열로만 답하라.\n\n' +
+        '주제: ' + state.topic + '\n\n참고자료:\n' + materialBlock()
+      );
+      var arr = parseOptions(text);
+      if (!arr.length) throw new Error('재료를 읽지 못했습니다');
+      state.options = arr;
+      state.picked = arr.map(function () { return true; });
+      save();
+      renderOptions();
+      sugStatus.textContent = arr.length + '개 제안 · 쓸 것을 골라 주세요';
+    } catch (e) {
+      sugStatus.textContent = '';
+      if (e.message !== 'no_key') errBox('재료를 만들지 못했습니다 · ' + e.message);
+    }
+  };
+
+  function parseOptions(text) {
+    var raw = String(text || '');
+    var start = raw.indexOf('[');
+    var end = raw.lastIndexOf(']');
+    if (start < 0 || end <= start) return [];
+    try {
+      var arr = JSON.parse(raw.slice(start, end + 1));
+      return arr.filter(function (o) { return o && o.label; }).slice(0, 3).map(function (o) {
+        return { label: String(o.label), detail: String(o.detail || '') };
+      });
+    } catch (e) { return []; }
+  }
+
+  function renderOptions() {
+    optsEl.innerHTML = '';
+    if (!state.options.length) {
+      var p = document.createElement('p');
+      p.className = 'muted';
+      p.textContent = '「재료 3개 제안」을 누르면 AI가 서로 다른 각도를 먼저 던집니다.';
+      optsEl.appendChild(p);
+      return;
+    }
+    state.options.forEach(function (o, i) {
+      var lab = document.createElement('label');
+      lab.className = 'opt' + (state.picked[i] ? ' on' : '');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!state.picked[i];
+      cb.onchange = function () {
+        state.picked[i] = cb.checked;
+        lab.className = 'opt' + (cb.checked ? ' on' : '');
+        save();
+      };
+      var box = document.createElement('div');
+      var ol = document.createElement('div');
+      ol.className = 'ol';
+      ol.textContent = o.label;
+      var od = document.createElement('div');
+      od.className = 'od';
+      od.textContent = o.detail;
+      box.appendChild(ol);
+      box.appendChild(od);
+      lab.appendChild(cb);
+      lab.appendChild(box);
+      optsEl.appendChild(lab);
+    });
+  }
+
+  /* ── 2) 초안 ── */
+  $('draft').onclick = async function () {
+    state.topic = topicEl.value.trim();
+    save();
+    if (!state.topic) { errBox('한 줄 주제를 먼저 적어 주세요.'); return; }
+    var picked = state.options.filter(function (o, i) { return state.picked[i]; });
+    draftStatus.textContent = '쓰는 중…';
+    errBox('');
+    outEl.hidden = true;
+    try {
+      var text = await ask(
+        '너는 사용자의 전속 칼럼니스트다. 아래 조건으로 한국어 칼럼 초안을 써라.\n' +
+        '- 첫 문단에 날카로운 주장 하나.\n' +
+        '- 유명한 클리셰 대신 실제 인물·사건·시기가 있는 구체적 사례.\n' +
+        '- "~가 아니라" 대비 구문과 과장 형용사 금지.\n' +
+        '- 마지막에 반론 하나를 짚고, 질문·교훈 없이 사실과 반론 근거로 끝내기.\n' +
+        '- 700~1000자, 소제목 없이 문단으로만.\n\n' +
+        '주제: ' + state.topic + '\n' +
+        '고른 재료: ' + (picked.map(function (o) { return o.label + ' (' + o.detail + ')'; }).join(' / ') || '(없음)') + '\n\n' +
+        '참고자료:\n' + materialBlock()
+      );
+      state.draft = text;
+      save();
+      outEl.textContent = text;
+      outEl.hidden = false;
+      $('copy').hidden = false;
+      draftStatus.textContent = text.length + '자';
+    } catch (e) {
+      draftStatus.textContent = '';
+      if (e.message !== 'no_key') errBox('초안을 쓰지 못했습니다 · ' + e.message);
+    }
+  };
+
+  $('copy').onclick = function () {
+    var text = state.draft || outEl.textContent || '';
+    if (!text) return;
+    try {
+      navigator.clipboard.writeText(text);
+      draftStatus.textContent = '복사했습니다';
+    } catch (e) {
+      draftStatus.textContent = '복사 실패';
+    }
+  };
+
+  topicEl.oninput = function () { state.topic = topicEl.value; save(); };
+
+  /* ── 시작 ── */
+  load();
+  refreshVault();
+  readHandoff();
+  renderHandoff();
+  renderOptions();
+  if (state.topic) topicEl.value = state.topic;
+  if (state.draft) { outEl.textContent = state.draft; outEl.hidden = false; $('copy').hidden = false; }
+  document.addEventListener('yuja-handoff', function (ev) {
+    if (ev && ev.detail) { state.reference = ev.detail; save(); renderHandoff(); }
+  });
+  setInterval(refreshVault, 2000);
+})();
+</script>
+</body>
+</html>

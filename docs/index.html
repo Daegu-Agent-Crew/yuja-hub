@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>유자 허브 · 앱 목록</title>
+<style>
+  :root { color-scheme: light dark; --brand:#1F4FD8; --bg:#FCFCFF; --card:#FFFFFF; --text:#14161C; --muted:#5B6070; --line:#E3E5EE; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0F1116; --card:#171A22; --text:#ECEEF4; --muted:#A2A8B8; --line:#262B36; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 -apple-system,"Noto Sans KR",system-ui,sans-serif; }
+  header { padding:28px 20px 18px; }
+  h1 { margin:0; font-size:22px; letter-spacing:-.02em; }
+  .lead { margin:8px 0 0; color:var(--muted); font-size:13.5px; }
+  .meta { margin:14px 0 0; color:var(--muted); font-size:12px; font-family:ui-monospace,monospace; }
+  main { padding:4px 16px 40px; max-width:760px; margin:0 auto; }
+  h2 { font-size:12.5px; color:var(--brand); letter-spacing:.04em; margin:24px 4px 8px; }
+  a.app { display:flex; gap:12px; align-items:center; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px; margin-bottom:8px; }
+  a.app.featured { border-color:var(--brand); }
+  .emo { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:19px; background:rgba(31,79,216,.1); flex:0 0 auto; }
+  .txt { min-width:0; }
+  .t { font-weight:700; font-size:15px; }
+  .s { color:var(--muted); font-size:12px; margin-top:2px; }
+  .badge { display:inline-block; margin-top:4px; font-size:10px; color:var(--brand); background:rgba(31,79,216,.1); border-radius:8px; padding:2px 7px; }
+  ul.sub { list-style:none; margin:0 0 10px; padding:0 0 0 14px; border-left:2px solid var(--line); }
+  ul.sub li { margin:0 0 6px; }
+  ul.sub a { color:var(--text); text-decoration:none; font-size:13.5px; }
+  ul.sub span { color:var(--muted); font-size:11.5px; display:block; }
+  footer { margin-top:26px; color:var(--muted); font-size:11.5px; line-height:1.7; }
+  code { font-family:ui-monospace,monospace; font-size:11.5px; }
+  .apk { display:inline-block; margin-top:10px; color:var(--brand); text-decoration:none; font-size:13px; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 유자 허브</h1>
+  <p class="lead">대구루 리더 · AI 글쓰기 · 게임 · 새 앱을 한 껍데기에서 여는 통합 셸.<br />
+  이 페이지가 앱의 홈 화면이 읽는 앱 목록(<code>registry.json</code>)을 함께 배포합니다.</p>
+  <p class="meta" id="meta">registry.json 불러오는 중…</p>
+</header>
+
+<main>
+  <div id="out"></div>
+
+  <footer>
+    앱 목록을 고치려면 저장소의 <code>docs/registry.json</code>만 수정하고 <code>main</code>에 푸시하세요.
+    APK를 다시 빌드하지 않아도 안드로이드 앱의 홈 화면이 다음 실행 때 새 목록을 받아 갑니다.<br />
+    APK: <a class="apk" href="https://github.com/Daegu-Agent-Crew/yuja-hub/releases/latest">yuja-hub 최신 릴리스</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var out = document.getElementById('out');
+  var meta = document.getElementById('meta');
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function card(app) {
+    var a = el('a', 'app' + (app.featured ? ' featured' : ''));
+    a.href = app.url || '#';
+    var emo = el('div', 'emo', app.emoji || '📱');
+    var txt = el('div', 'txt');
+    txt.appendChild(el('div', 't', app.title || app.id));
+    if (app.subtitle) txt.appendChild(el('div', 's', app.subtitle));
+    if (app.badge) txt.appendChild(el('span', 'badge', app.badge));
+    a.appendChild(emo);
+    a.appendChild(txt);
+    return a;
+  }
+
+  function childList(children) {
+    var ul = el('ul', 'sub');
+    children.forEach(function (c) {
+      var li = el('li');
+      var a = el('a', '', (c.emoji || '•') + ' ' + c.title);
+      a.href = c.url || '#';
+      li.appendChild(a);
+      if (c.subtitle) li.appendChild(el('span', '', c.subtitle));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function render(reg) {
+    out.innerHTML = '';
+    var apps = (reg && reg.apps) || [];
+    var featured = apps.filter(function (a) { return a.featured; });
+    if (featured.length) {
+      out.appendChild(el('h2', '', '지금 열기'));
+      featured.forEach(function (a) { out.appendChild(card(a)); });
+    }
+    var rest = apps.filter(function (a) { return !a.featured; });
+    if (rest.length) out.appendChild(el('h2', '', '크루 사이트 · 게임'));
+    rest.forEach(function (a) {
+      out.appendChild(card(a));
+      if (a.children && a.children.length) out.appendChild(childList(a.children));
+    });
+    meta.textContent = 'registry.json v' + (reg.version || 1) + ' · ' + (reg.updatedAt || '') +
+      ' · 앱 ' + apps.length + '개';
+  }
+
+  fetch('./registry.json', { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch(function (e) {
+      meta.textContent = 'registry.json을 읽지 못했습니다 (' + e.message + ')';
+    });
+})();
+</script>
+</body>
+</html>

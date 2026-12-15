@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">유자 허브</string>
+    <string name="tab_home">홈</string>
+    <string name="tab_reader">리더</string>
+    <string name="tab_writer">글쓰기</string>
+
+    <!-- 홈(레지스트리 런처) -->
+    <string name="hub_intro">크루의 앱을 여기서 한 번에 엽니다. 카드를 누르면 앱 안에서 열리고, 게임은 상단·하단 바가 사라지는 몰입 모드로 시작합니다.</string>
+    <string name="hub_section_featured">지금 열기</string>
+    <string name="hub_section_sites">크루 사이트</string>
+    <string name="hub_section_games">게임 · 몰입 모드</string>
+    <string name="hub_section_writing">글쓰기</string>
+    <string name="hub_games_note">게임 화면에서는 상단 바·하단 탭이 자동으로 숨겨집니다. 오른쪽 위 복귀 버튼이나 뒤로가기로 빠져나옵니다.</string>
+    <string name="hub_section_tabs">앱 슬롯</string>
+    <string name="hub_registry_network">레지스트리 · 방금 받음 (%1$s)</string>
+    <string name="hub_registry_cache">레지스트리 · 저장된 사본 (%1$s)</string>
+    <string name="hub_registry_bundled">레지스트리 · 앱에 들어 있는 기본 목록</string>
+    <string name="hub_registry_reload">레지스트리 새로 받기</string>
+    <string name="hub_registry_open">레지스트리 주소 열기</string>
+    <string name="hub_registry_reloaded">레지스트리를 새로 받았습니다 · 앱 %1$d개</string>
+    <string name="hub_registry_reload_failed">레지스트리를 새로 받지 못해 저장된 목록을 쓰고 있습니다</string>
+    <string name="hub_opened">%1$s 열었습니다</string>
+
+    <!-- v1.6 — 상단 제목·주소 상세와 주소 복사 -->
+    <string name="action_page_info">화면 정보 · 주소 복사</string>
+    <string name="action_handoff">✍️ 이 글로 글쓰기</string>
+    <string name="page_info_title">화면 정보</string>
+    <string name="page_info_full_address">전체 주소</string>
+    <string name="page_info_repo_detected">URL에서 감지</string>
+    <string name="page_info_repo_tab">탭 기본값</string>
+    <string name="page_info_copy">주소 복사</string>
+    <string name="page_info_copied">✓ 주소를 클립보드에 복사했습니다</string>
+    <string name="page_info_copied_toast">주소를 클립보드에 복사했습니다</string>
+    <string name="page_info_copy_failed">주소를 복사하지 못했습니다</string>
+    <string name="page_info_open">외부 브라우저로 열기</string>
+    <string name="page_info_clip_label">유자 허브 주소</string>
+    <string name="top_address_none">앱 안의 화면 · 복사할 주소가 없습니다</string>
+    <string name="top_address_open">화면 정보 열기</string>
+    <string name="page_info_card">카드 · %1$s</string>
+    <string name="page_info_tab">탭 · %1$s</string>
+    <string name="page_info_where">%1$s · %2$s (%3$s)</string>
+
+    <!-- 리더 → 글쓰기 원터치 전달 -->
+    <string name="handoff_button">✍️ 이 글로 글쓰기</string>
+    <string name="handoff_note">지금 화면의 제목·주소·본문을 글쓰기 앱에 참고자료로 넘깁니다.</string>
+    <string name="handoff_collecting">화면의 글을 모으는 중…</string>
+    <string name="handoff_failed">이 화면에서는 글을 모으지 못했습니다</string>
+    <string name="handoff_sent">글쓰기 앱으로 넘겼습니다 · %1$s</string>
+    <string name="handoff_hint">참고자료가 한 줄 주제에 채워졌습니다. 필요하면 고쳐 쓰세요.</string>
+    <string name="handoff_no_writer">글쓰기 앱 주소를 레지스트리에서 찾지 못했습니다</string>
+
+    <string name="exit_immersive">✕ 복귀</string>
+    <string name="immersive_hint">몰입 모드 · 복귀 버튼이나 뒤로가기로 나갑니다</string>
+    <string name="immersive_exited">몰입 모드를 나왔습니다</string>
+    <string name="action_back_hub">홈으로</string>
+
+    <string name="feedback">피드백</string>
+    <string name="feedback_drag_hint">끌어서 옮길 수 있음</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_back_list">목록으로</string>
+    <string name="action_back_home">뒤로 · 갈 곳이 없으면 탭 처음으로</string>
+    <string name="back_fallback">이전 화면으로 넘어가지 못해 탭 처음 화면으로 이동했습니다</string>
+    <string name="action_home">탭 처음으로</string>
+    <string name="action_refresh">새로고침</string>
+    <string name="action_settings">설정 · 키 금고</string>
+
+    <string name="sheet_title">피드백 · 지시 보내기</string>
+    <string name="sheet_input_hint">이 화면에 남길 피드백 또는 지시</string>
+    <string name="sheet_issue">GitHub 이슈로 등록</string>
+    <string name="sheet_board">공개 게시판 열기</string>
+    <string name="sheet_hint">금고에 GitHub PAT가 없으면 GitHub 이슈 작성 화면이 브라우저에 열립니다.\nPAT는 설정(키 금고)에서 한 번만 넣으면 됩니다.</string>
+    <string name="sheet_repo_auto">URL 자동 감지</string>
+    <string name="sheet_repo_tab">탭 기본값</string>
+
+    <!-- 설정 · 키 금고 -->
+    <string name="settings_screen_title">설정 · 키 금고</string>
+    <string name="settings_intro">Gemini 키와 GitHub PAT를 여기 한 번만 넣으면, 앱 안의 모든 화면(리더·글쓰기·게임)이 같은 키를 씁니다. 값은 폰의 Android Keystore로 암호화해 이 기기에만 저장하고, 서버·저장소에는 올리지 않습니다.</string>
+    <string name="settings_gemini_label">Gemini API 키</string>
+    <string name="settings_gemini_hint">AIza…</string>
+    <string name="settings_pat_label">GitHub Personal Access Token</string>
+    <string name="settings_pat_hint">github_pat_… / ghp_…</string>
+    <string name="settings_status_empty">아직 저장된 키가 없습니다.</string>
+    <string name="settings_status_gemini">Gemini 키 저장됨 (끝 4자리 %1$s)</string>
+    <string name="settings_status_pat">GitHub PAT 저장됨 (끝 4자리 %1$s)</string>
+    <string name="settings_storage_encrypted">저장 방식: EncryptedSharedPreferences (AES-256, Keystore)</string>
+    <string name="settings_storage_plain">저장 방식: 이 기기 전용 비공개 저장소 (이 기기에서 암호화 저장소를 열 수 없어 대체 저장)</string>
+    <string name="settings_save">저장</string>
+    <string name="settings_clear">모두 삭제</string>
+    <string name="settings_close">닫기</string>
+    <string name="settings_saved">금고에 저장했습니다.</string>
+    <string name="settings_cleared">금고를 비웠습니다.</string>
+    <string name="settings_get_gemini">Gemini 키 발급 페이지 열기 →</string>
+    <string name="settings_get_pat">GitHub 토큰 발급 페이지 열기 →</string>
+    <string name="settings_trusted_note">이 키는 다음 화면에만 전달됩니다: daegu-agent-crew.github.io, sfex11.github.io, file://, localhost.</string>
+
+    <string name="error_need_text">피드백 내용을 입력해 주세요.</string>
+
+    <string name="home_hint">%1$s 처음 화면으로 돌아왔습니다.</string>
+</resources>

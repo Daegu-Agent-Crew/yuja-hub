@@ -1,0 +1,76 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Show APK output
+        run: ls -lh app/build/outputs/apk/debug/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: yuja-hub-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publish latest-debug release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-debug
+          name: 유자 허브 · 최신 디버그 APK
+          body: |
+            대구루 리더 · AI 글쓰기 · 게임 · 새 앱을 한 껍데기에서 여는 통합 셸입니다.
+
+            **설치**
+            1. 휴대폰에서 아래 `app-debug.apk`를 내려받습니다.
+            2. 알 수 없는 출처의 앱 설치를 허용한 뒤 APK를 실행합니다.
+
+            **홈**
+            - 홈 카드는 `docs/registry.json`에서 옵니다. 새 앱은 JSON 한 줄로 추가합니다.
+            - 리더·글쓰기 슬롯, 게임은 몰입 모드로 열립니다.
+
+            **키 금고**
+            - 설정에서 Gemini 키 · GitHub PAT를 한 번만 넣으면 앱 안의 모든 화면이 같은 키를 씁니다.
+
+            **리더 → 글쓰기**
+            - 화면 정보 시트의 「✍️ 이 글로 글쓰기」로 지금 글을 글쓰기 슬롯에 넘깁니다.
+
+            빌드: `${{ github.sha }}`
+          files: app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

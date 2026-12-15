@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 코드로 만드는 뷰에 붙이는 id (허브 카드 목록) -->
+    <item name="hub_launcher" type="id" />
+</resources>

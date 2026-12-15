@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15T16:30:00+09:00",
+  "owner": "Daegu-Agent-Crew",
+  "note": "유자 허브 앱 목록. 이 파일 한 줄을 고치면 APK를 다시 빌드하지 않고도 앱 안 홈 화면에 새 앱이 생깁니다. slot: reader|writer, kind: app|game|writer|group",
+  "apps": [
+    {
+      "id": "reader",
+      "emoji": "📖",
+      "title": "리더",
+      "subtitle": "SF · 삼체 · AI뉴스 · 논문 · 요구사항",
+      "url": "https://daegu-agent-crew.github.io/sf-daily/",
+      "repo": "sf-daily",
+      "slot": "reader",
+      "kind": "group",
+      "badge": "5개 화면",
+      "featured": true,
+      "children": [
+        {
+          "id": "sf",
+          "emoji": "🚀",
+          "title": "SF 데일리",
+          "subtitle": "매일 아침 SF 단편",
+          "url": "https://daegu-agent-crew.github.io/sf-daily/",
+          "repo": "sf-daily"
+        },
+        {
+          "id": "three_body",
+          "emoji": "🌌",
+          "title": "삼체 데일리",
+          "subtitle": "삼체 세계관 연재",
+          "url": "https://daegu-agent-crew.github.io/agent_builder_public/three-body-daily/",
+          "repo": "agent_builder_public"
+        },
+        {
+          "id": "news",
+          "emoji": "📰",
+          "title": "AI 뉴스",
+          "subtitle": "AI 에이전트 소식 큐레이션",
+          "url": "https://daegu-agent-crew.github.io/ai-agent-news/",
+          "repo": "ai-agent-news"
+        },
+        {
+          "id": "paper",
+          "emoji": "📄",
+          "title": "논문 데크",
+          "subtitle": "자동매매 논문 발표 덱 아카이브",
+          "url": "https://daegu-agent-crew.github.io/creative-loop-engineering2/research/auto-trading-paper-daily/",
+          "repo": "creative-loop-engineering2"
+        },
+        {
+          "id": "requests",
+          "emoji": "🗂️",
+          "title": "요구사항 관리",
+          "subtitle": "CLE2 요구사항 보드",
+          "url": "https://daegu-agent-crew.github.io/creative-loop-engineering2/#/requests",
+          "repo": "creative-loop-engineering2"
+        }
+      ]
+    },
+    {
+      "id": "writer",
+      "emoji": "✍️",
+      "title": "AI와 글쓰기",
+      "subtitle": "금고의 Gemini 키로 쓰고, 리더에서 보던 글을 그대로 받아 씁니다",
+      "url": "https://daegu-agent-crew.github.io/yuja-hub/writer/",
+      "repo": "yuja-hub",
+      "slot": "writer",
+      "kind": "writer",
+      "badge": "글쓰기 슬롯",
+      "featured": true
+    },
+    {
+      "id": "youtube",
+      "emoji": "🎋",
+      "title": "유튜브 선문답",
+      "subtitle": "영상 분석 대시보드 · 무로그인 선문답",
+      "url": "https://daegu-agent-crew.github.io/agent_builder_public/youtube-dashboard/",
+      "repo": "agent_builder_public",
+      "slot": "reader",
+      "badge": "Meta Muse"
+    },
+    {
+      "id": "games",
+      "emoji": "🎮",
+      "title": "게임 허브",
+      "subtitle": "게임 스튜디오 포털 · 플레이 가능한 게임 6종",
+      "url": "https://daegu-agent-crew.github.io/game-studio-infra/",
+      "repo": "game-studio-infra",
+      "slot": "reader",
+      "kind": "group",
+      "badge": "게임",
+      "children": [
+        {
+          "id": "references",
+          "emoji": "🌟",
+          "title": "게임 참고자료 · 학습만화",
+          "subtitle": "콤므의 게임연구소 21편",
+          "url": "https://daegu-agent-crew.github.io/game-studio-infra/references/",
+          "repo": "game-studio-infra",
+          "featured": true
+        },
+        {
+          "id": "skyblade-3d",
+          "emoji": "⚔️",
+          "title": "스카이블레이드 3D",
+          "subtitle": "한 손가락 이동 · 차지 회전 베기",
+          "url": "https://daegu-agent-crew.github.io/game-studio-infra/skyblade-3d/",
+          "repo": "game-studio-infra",
+          "kind": "game",
+          "badge": "3D 액션"
+        },
+        {
+          "id": "lanebound-3d",
+          "emoji": "🛡️",
+          "title": "라인바운드 3D",
+          "subtitle": "HD-2D 타워 디펜스 · Three.js",
+          "url": "https://daegu-agent-crew.github.io/game-studio-infra/lanebound-3d/",
+          "repo": "game-studio-infra",
+          "kind": "game",
+          "badge": "3D"
+        },
+        {
+          "id": "lanebound-2d",
+          "emoji": "🃏",
+          "title": "라인바운드 2D",
+          "subtitle": "2레인 로그라이트 카드 아레나",
+          "url": "https://daegu-agent-crew.github.io/game-studio-infra/lanebound-2d/",
+          "repo": "game-studio-infra",
+          "kind": "game",
+          "badge": "2D 완성판"
+        },
+        {
+          "id": "circuit-knockout",
+          "emoji": "⚡",
+          "title": "서킷 넉아웃",
+          "subtitle": "4구석 링아웃 · 턴제 카드 배틀",
+          "url": "https://daegu-agent-crew.github.io/game-studio-infra/circuit-knockout/",
+          "repo": "game-studio-infra",
+          "kind": "game",
+          "badge": "플레이어블"
+        },
+        {
+          "id": "garden-squad",
+          "emoji": "🌱",
+          "title": "가든 스쿼드 디펜스",
+          "subtitle": "부대 투척 · 수비 요정 배치 5웨이브",
+          "url": "https://daegu-agent-crew.github.io/game-studio-infra/garden-squad/",
+          "repo": "game-studio-infra",
+          "kind": "game",
+          "badge": "HD-2D"
+        },
+        {
+          "id": "template-game",
+          "emoji": "🧪",
+          "title": "템플릿 게임",
+          "subtitle": "game-studio-infra L0 스타터",
+          "url": "https://daegu-agent-crew.github.io/game-studio-infra/template-game/",
+          "repo": "game-studio-infra",
+          "kind": "game",
+          "badge": "L0"
+        }
+      ]
+    },
+    {
+      "id": "polymarket",
+      "emoji": "🎲",
+      "title": "폴리마켓 랩",
+      "subtitle": "에이전트 예측 시장 · 마켓 레이더",
+      "url": "https://daegu-agent-crew.github.io/polymarket-lab/",
+      "repo": "polymarket-lab"
+    },
+    {
+      "id": "daeguru",
+      "emoji": "📚",
+      "title": "대구루 만화",
+      "subtitle": "크루 일상 · 에이전트 만화 아카이브",
+      "url": "https://daegu-agent-crew.github.io/agent_builder_public/daeguru/",
+      "repo": "agent_builder_public"
+    },
+    {
+      "id": "public_board",
+      "emoji": "💬",
+      "title": "공개 게시판",
+      "subtitle": "익명으로도 남길 수 있는 크루 게시판",
+      "url": "https://daegu-agent-crew.github.io/public-board/",
+      "repo": "public-board"
+    }
+  ]
+}
