@@ -4,7 +4,7 @@
 APK는 하나만 깔고, 새 앱은 **`docs/registry.json` 한 줄**로 추가한다.
 
 - 패키지: `com.daeguru.yujahub` · 앱 이름: **유자 허브** · 최소 Android 8.0(API 26)
-- 현재 버전: **v1.0** (`versionCode 1`)
+- 현재 버전: **v1.0.1** (`versionCode 2`) — v1.0의 실기기 금고 키 전달 문제 수정
 - 릴리스: <https://github.com/Daegu-Agent-Crew/yuja-hub/releases/latest>
 - 앱 목록(레지스트리): <https://daegu-agent-crew.github.io/yuja-hub/registry.json>
 - 랜딩 페이지: <https://daegu-agent-crew.github.io/yuja-hub/>
