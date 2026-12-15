@@ -125,4 +125,17 @@ class RegistryTest {
         assertEquals(MiniApp.SLOT_READER, app.slot)
         assertEquals(MiniApp.KIND_APP, app.kind)
     }
+
+    @Test
+    fun paperDeckKeepsItsDetailPrefixAndMissingCardsAreBack() {
+        val registry = bundled()
+        assertEquals(
+            "/creative-loop-engineering2/research/auto-trading-paper-daily/",
+            registry.find("paper")!!.detailPathPrefix
+        )
+        assertNull(registry.find("sf")!!.detailPathPrefix)
+        // 대구루 리더 v1.6 허브에 있던 두 카드(v1.1에서 되살림).
+        assertTrue(registry.find("paper_comics")!!.url.endsWith("/agent_builder_public/paper-comics/"))
+        assertTrue(registry.find("previz")!!.url.endsWith("/creative-loop-engineering2/previz/"))
+    }
 }

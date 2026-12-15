@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 /**
- * v1.0 3번 기능 — 화면 정보 시트의 「✍️ 이 글로 글쓰기」.
+ * v1.0 3번 기능 — 화면 정보 시트의 「📎 이 글 들고 글쓰기」(v1.1에서 이름을 바꿈).
  *
  * 글을 읽는 화면(리더)에서만 보이고, 글쓰기 슬롯 자신에서는 보이지 않는다.
  */
@@ -25,7 +25,12 @@ class PageInfoHandoffTest {
         Robolectric.buildActivity(MainActivity::class.java).setup().get()
 
     private fun selectTab(activity: MainActivity, index: Int) {
-        activity.findViewById<BottomTabBar>(R.id.bottom_tabs).getChildAt(index).performClick()
+        // v1.1 — 하단 탭 대신 0 = ⌂ 홈, 1 = 홈 카드(SF 데일리), 2 = ⋮ 「✍️ 글쓰기」.
+        when (index) {
+            0 -> ShellNav.openHome(activity)
+            1 -> ShellNav.openReader(activity)
+            else -> ShellNav.openWriter(activity)
+        }
     }
 
     private fun sheet(activity: MainActivity): BottomSheetDialog {
@@ -42,7 +47,7 @@ class PageInfoHandoffTest {
         val dialog = sheet(activity)
         val button = dialog.findViewById<View>(R.id.btn_handoff)
         assertEquals(View.VISIBLE, button?.visibility)
-        assertTrue((button as android.widget.TextView).text.toString().contains("이 글로 글쓰기"))
+        assertTrue((button as android.widget.TextView).text.toString().contains("이 글 들고 글쓰기"))
     }
 
     @Test
@@ -73,5 +78,22 @@ class PageInfoHandoffTest {
         assertEquals("sf-daily", info.repo)
         assertTrue(info.address!!.startsWith("https://daegu-agent-crew.github.io/sf-daily/"))
         assertEquals(View.VISIBLE, dialog.findViewById<View>(R.id.btn_copy_address)?.visibility)
+    }
+
+    @Test
+    fun handoffMenuItemShowsOnlyOnReaderScreens() {
+        val activity = launch()
+        val menu = ShellNav.toolbar(activity).menu
+        selectTab(activity, 0)
+        assertEquals("홈에서는 숨김", false, menu.findItem(R.id.action_handoff).isVisible)
+        assertEquals("「✍️ 글쓰기」는 어디서나", true, menu.findItem(R.id.action_writer).isVisible)
+
+        selectTab(activity, 1)
+        assertEquals("리더에서는 보임", true, menu.findItem(R.id.action_handoff).isVisible)
+        assertEquals(true, menu.findItem(R.id.action_writer).isVisible)
+
+        selectTab(activity, 2)
+        assertEquals("글쓰기에서는 숨김", false, menu.findItem(R.id.action_handoff).isVisible)
+        assertEquals("글쓰기 화면에서는 「✍️ 글쓰기」도 숨김", false, menu.findItem(R.id.action_writer).isVisible)
     }
 }

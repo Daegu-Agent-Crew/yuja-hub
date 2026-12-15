@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T16:30:00+09:00",
+  "updatedAt": "2026-12-16T07:00:00+09:00",
   "owner": "Daegu-Agent-Crew",
   "note": "유자 허브 앱 목록. 이 파일 한 줄을 고치면 APK를 다시 빌드하지 않고도 앱 안 홈 화면에 새 앱이 생깁니다. slot: reader|writer, kind: app|game|writer|group",
   "apps": [
@@ -46,7 +46,8 @@
           "title": "논문 데크",
           "subtitle": "자동매매 논문 발표 덱 아카이브",
           "url": "https://daegu-agent-crew.github.io/creative-loop-engineering2/research/auto-trading-paper-daily/",
-          "repo": "creative-loop-engineering2"
+          "repo": "creative-loop-engineering2",
+          "detailPathPrefix": "/creative-loop-engineering2/research/auto-trading-paper-daily/"
         },
         {
           "id": "requests",
@@ -171,11 +172,27 @@
       "repo": "polymarket-lab"
     },
     {
+      "id": "previz",
+      "emoji": "🕹️",
+      "title": "CLE2 3D 프리비즈",
+      "subtitle": "크리에이티브 루프 엔지니어링 3D 프리비즈",
+      "url": "https://daegu-agent-crew.github.io/creative-loop-engineering2/previz/",
+      "repo": "creative-loop-engineering2"
+    },
+    {
       "id": "daeguru",
       "emoji": "📚",
       "title": "대구루 만화",
       "subtitle": "크루 일상 · 에이전트 만화 아카이브",
       "url": "https://daegu-agent-crew.github.io/agent_builder_public/daeguru/",
+      "repo": "agent_builder_public"
+    },
+    {
+      "id": "paper_comics",
+      "emoji": "📖",
+      "title": "논문 만화 아카이브",
+      "subtitle": "논문을 6컷 만화로 읽는 아카이브",
+      "url": "https://daegu-agent-crew.github.io/agent_builder_public/paper-comics/",
       "repo": "agent_builder_public"
     },
     {

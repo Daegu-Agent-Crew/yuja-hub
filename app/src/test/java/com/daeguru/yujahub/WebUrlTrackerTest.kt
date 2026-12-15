@@ -196,8 +196,8 @@ class WebUrlTrackerTest {
     @Test
     fun activityHandsTheTrustedAddressToTheBridgeFromAnyThread() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        // 글쓰기 슬롯(3번째 탭)은 실제 주소를 들고 시작한다.
-        activity.findViewById<BottomTabBar>(R.id.bottom_tabs).getChildAt(2).performClick()
+        // 글쓰기 슬롯은 실제 주소를 들고 시작한다(v1.1 — ⋮ 「✍️ 글쓰기」로 간다).
+        ShellNav.openWriter(activity)
         val web = activity.currentWebView()
         assertTrue(web != null)
 

@@ -28,7 +28,6 @@ class ImmersiveModeTest {
     private fun assertImmersive(activity: MainActivity, on: Boolean) {
         val chrome = if (on) View.GONE else View.VISIBLE
         assertEquals("상단 바", chrome, visibility(activity, R.id.app_bar))
-        assertEquals("하단 탭", chrome, visibility(activity, R.id.bottom_tabs))
         assertEquals("피드백 버튼", chrome, visibility(activity, R.id.fab_feedback))
         assertEquals(
             "복귀 버튼",
@@ -78,15 +77,15 @@ class ImmersiveModeTest {
     }
 
     @Test
-    fun switchingTabLeavesImmersive() {
+    fun switchingScreenLeavesImmersive() {
         val activity = launch()
         activity.applyImmersiveForUrl(lanebound)
         assertImmersive(activity, true)
 
-        val bar = activity.findViewById<BottomTabBar>(R.id.bottom_tabs)
-        bar.getChildAt(1).performClick()
+        // v1.1 — 하단 탭 대신 ⋮ 「✍️ 글쓰기」로 화면을 옮긴다.
+        ShellNav.openWriter(activity)
         assertImmersive(activity, false)
-        assertEquals(1, bar.selectedIndex)
+        assertTrue(activity.currentTab().isWriter)
     }
 
     @Test

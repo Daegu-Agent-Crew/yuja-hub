@@ -7,7 +7,6 @@ import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -129,8 +128,8 @@ class HubLauncherView @JvmOverloads constructor(
             plain.forEach { column.addView(cardView(it, featured = false)) }
         }
 
-        column.addView(sectionTitle(context.getString(R.string.hub_section_tabs)))
-        column.addView(registryActions())
+        // v1.1 — 맨 아래 「레지스트리 새로 받기·주소 열기」 칩은 없앴다. 새로 받기는 홈에서 툴바
+        // 새로고침, 주소 열기는 설정 화면으로 옮겼다(한 화면에 카드를 더 보이게).
     }
 
     /** 어디서 받은 목록인지 — 네트워크/사본/기본값을 한 줄로 보여 준다. */
@@ -152,7 +151,8 @@ class HubLauncherView @JvmOverloads constructor(
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(13), dp(14), dp(13))
+            // v1.1 — 안쪽 여백을 줄여 한 화면에 카드를 더 보인다(14/13dp → 12/10dp).
+            setPadding(dp(12), dp(10), dp(12), dp(10))
         }
         row.addView(emojiBadge(app.emoji, featured))
 
@@ -178,7 +178,7 @@ class HubLauncherView @JvmOverloads constructor(
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(10) }
+            ).apply { bottomMargin = dp(8) }
             radius = dp(18).toFloat()
             strokeWidth = dp(if (featured) 2 else 1)
             strokeColor = if (featured) primary else ColorUtils.setAlphaComponent(onSurfaceVariant, 60)
@@ -239,41 +239,6 @@ class HubLauncherView @JvmOverloads constructor(
         }
         remember(app.id, view)
         return view
-    }
-
-    /** 레지스트리 동작 두 개(다시 받기 · 주소 열기). */
-    private fun registryActions(): View {
-        val strip = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        strip.addView(
-            chip(context.getString(R.string.hub_registry_reload)) { listener?.onRegistryReload() },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = dp(8) }
-        )
-        strip.addView(
-            chip(context.getString(R.string.hub_registry_open)) { listener?.onRegistryOpen() }
-        )
-        return HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(strip)
-        }
-    }
-
-    private fun chip(label: String, onClick: () -> Unit): TextView = TextView(context).apply {
-        text = label
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-        setTextColor(onSurface)
-        gravity = Gravity.CENTER
-        setPadding(dp(13), dp(8), dp(13), dp(8))
-        background = GradientDrawable().apply {
-            cornerRadius = dp(16).toFloat()
-            setColor(surfaceVariant)
-        }
-        isClickable = true
-        isFocusable = true
-        contentDescription = label
-        setOnClickListener { onClick() }
     }
 
     // ---------------------------------------------------------------- 작은 조각
