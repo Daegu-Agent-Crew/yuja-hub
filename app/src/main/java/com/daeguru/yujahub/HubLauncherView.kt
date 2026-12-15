@@ -172,7 +172,7 @@ class HubLauncherView @JvmOverloads constructor(
         if (!app.badge.isNullOrBlank()) texts.addView(badge(app.badge))
         row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
-        if (featured) row.addView(arrow("▶", primary))
+        row.addView(arrow("▶", if (featured) primary else onSurfaceVariant))
 
         val view = MaterialCardView(context).apply {
             layoutParams = LinearLayout.LayoutParams(
