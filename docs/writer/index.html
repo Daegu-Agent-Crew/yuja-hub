@@ -104,13 +104,24 @@
 
   /* ── 금고 (window.YujaVault) ── */
   function vault() { return window.YujaVault || null; }
+  /* Gemini 키가 있는지 — hasGeminiKey()가 있으면 그것을, 없으면(구버전) hasKeys()를 쓴다.
+     PAT만 넣은 기기에서 "금고 연결됨"으로 잘못 보이던 표시를 막는다. */
+  function hasGeminiKey() {
+    var v = vault();
+    if (!v) return false;
+    try {
+      if (v.hasGeminiKey) return !!v.hasGeminiKey();
+      if (v.hasKeys) return !!v.hasKeys();
+    } catch (e) {}
+    return false;
+  }
   function geminiKey() {
-    try { return vault() && vault().hasKeys() ? (vault().getGeminiKey() || '') : ''; } catch (e) { return ''; }
+    var v = vault();
+    if (!v || !hasGeminiKey()) return '';
+    try { return v.getGeminiKey ? (v.getGeminiKey() || '') : ''; } catch (e) { return ''; }
   }
   function refreshVault() {
-    var v = vault();
-    var has = false;
-    try { has = !!(v && v.hasKeys && v.hasKeys()); } catch (e) {}
+    var has = hasGeminiKey();
     vaultBtn.textContent = has ? '🔐 금고 연결됨' : '키 없음 · 설정';
     vaultBtn.className = 'vault' + (has ? ' on' : '');
   }

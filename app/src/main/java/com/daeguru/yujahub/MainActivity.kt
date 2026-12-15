@@ -118,6 +118,15 @@ class MainActivity : AppCompatActivity() {
 
     private val pageTitles = HashMap<WebView, String>()
 
+    /**
+     * WebView별 현재 주소 캐시 (v1.0.1).
+     *
+     * 금고·핸드오프 브리지는 `JavaBridge` 스레드에서 불리는데, 그 스레드에서는
+     * `WebView.getUrl()`이 예외를 던져 출처 판정이 늘 실패했다. 주소는 UI 스레드에서만
+     * 읽고([WebUrlTracker]) 브리지에는 캐시된 값을 준다.
+     */
+    private val urlTracker = WebUrlTracker()
+
     private val prefs by lazy { getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
     /** 금고(설정 화면)에서 돌아왔을 때 — 키가 바뀌었으면 글쓰기 화면을 새로고침한다. */
@@ -479,17 +488,22 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
                 super.onPageStarted(view, url, favicon)
+                // v1.0.1 — 새 문서가 열리는 순간 주소 캐시를 먼저 맞춘다(브리지가 읽는 값).
+                urlTracker.track(view, url)
                 refreshHeader(view)
                 refreshNavState(view)
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                 super.doUpdateVisitedHistory(view, url, isReload)
+                // v1.0.1 — 해시·SPA 이동도 방문 기록 콜백으로만 알 수 있다.
+                urlTracker.track(view, url)
                 refreshHeader(view)
                 refreshNavState(view)
             }
 
             override fun onPageFinished(view: WebView, url: String?) {
+                urlTracker.track(view, url)
                 val page = pages.firstOrNull { it.web === view }
                 if (page != null) page.refresh.isRefreshing = false
                 if (pendingHistoryClear === view) {
@@ -526,7 +540,10 @@ class MainActivity : AppCompatActivity() {
                 return true
             }
         }
-        if (startUrl != null) web.loadUrl(startUrl)
+        if (startUrl != null) {
+            urlTracker.track(web, startUrl)
+            web.loadUrl(startUrl)
+        }
         // 페이지 안을 누른 직후 잠깐 주소를 지켜본다(일부 SPA는 방문 기록 콜백 없이 해시만 바꾼다).
         web.setOnTouchListener { view, event ->
             if (event.actionMasked == MotionEvent.ACTION_UP) watchUrlAfterTouch(view as WebView)
@@ -565,6 +582,7 @@ class MainActivity : AppCompatActivity() {
             // 이미 정리된 경우는 무시한다.
         }
         val fresh = buildWebView(page.tab, if (wasVisible) lastUrl else null)
+        urlTracker.forget(old)
         if (page.hub != null) fresh.visibility = if (wasVisible) View.VISIBLE else View.GONE
         page.stage.addView(fresh, matchParent())
         page.web = fresh
@@ -794,14 +812,14 @@ class MainActivity : AppCompatActivity() {
         false
     }
 
-    private fun webUrl(web: WebView?): String? = try {
-        web?.url
-    } catch (e: Exception) {
-        null
-    }
+    /**
+     * 이 WebView의 현재 주소. UI 스레드면 WebView에 물어 최신 값을 캐시하고, 다른 스레드면
+     * 캐시만 읽는다 — `JavaBridge` 스레드에서 WebView 메서드를 부르지 않게 한다.
+     */
+    private fun webUrl(web: WebView?): String? = urlTracker.current(web)
 
-    /** 브리지가 "지금 이 WebView가 어느 출처인지" 물을 때 쓰는 값. */
-    internal fun webUrlOf(web: WebView?): String? = webUrl(web)
+    /** 브리지가 "지금 이 WebView가 어느 출처인지" 물을 때 쓰는 값 — 백그라운드 스레드에서도 안전하다. */
+    internal fun webUrlOf(web: WebView?): String? = urlTracker.current(web)
 
     private fun refreshNavState(web: WebView) {
         if (pages.getOrNull(current)?.web !== web) return
