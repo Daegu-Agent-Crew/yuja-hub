@@ -44,6 +44,10 @@ class HomeLauncherTest {
         val activity = launch()
         val hub = launcher(activity)
         assertNotNull("홈은 카드 목록", hub)
+        // 앱은 시작할 때 GitHub Pages의 registry.json을 받으러 간다. 인터넷이 되는 CI에서는 main에
+        // 올라간 예전 목록이 그려질 수 있으니, 이 브랜치의 기본 목록을 직접 그려 놓고 확인한다.
+        val bundled = RegistryLoader(activity, activity.getSharedPreferences("t", 0), fetcher = TextFetcher { null }).bundled()
+        hub.bind(RegistryResult(bundled, RegistrySource.BUNDLED))
         // 레지스트리(기본 목록)의 앱과 그룹 하위 화면이 모두 카드/행으로 그려진다.
         listOf("reader", "writer", "youtube", "games", "sf", "three_body", "news", "paper", "requests",
             "references", "skyblade-3d", "lanebound-3d", "polymarket", "paper_comics", "previz")
