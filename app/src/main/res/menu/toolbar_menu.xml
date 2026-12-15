@@ -2,9 +2,19 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- v1.1 — 하단 탭 줄을 없애고 상단 툴바로 옮겼다: ← · 제목 · 홈 · 이 화면 처음 · 새로고침. -->
+
+    <!-- 홈 = 앱 목록(예전 하단 「홈」 탭 화면). -->
+    <item
+        android:id="@+id/action_hub"
+        android:icon="@drawable/ic_home"
+        android:title="@string/action_hub"
+        app:showAsAction="always" />
+
+    <!-- 이 화면 처음 = 지금 연 앱의 첫 화면(예전 툴바 ⌂). 홈과 헷갈리지 않게 「맨 위로」 아이콘. -->
     <item
         android:id="@+id/action_home"
-        android:icon="@drawable/ic_home"
+        android:icon="@drawable/ic_first_screen"
         android:title="@string/action_home"
         app:showAsAction="always" />
 
@@ -14,18 +24,23 @@
         android:title="@string/action_refresh"
         app:showAsAction="always" />
 
-    <!-- v1.6 — 지금 화면의 전체 제목·전체 주소를 보고 복사한다(제목·주소 줄을 눌러도 같은 시트가 열린다).
-         상단 제목이 길게 보이도록 둘째 줄 메뉴로 내린다. -->
+    <!-- ⋮ 맨 위 — 어느 화면에서나 쓰던 글 그대로 글쓰기 화면으로 간다(새로 불러오지 않는다). -->
+    <item
+        android:id="@+id/action_writer"
+        android:title="@string/action_writer"
+        app:showAsAction="never" />
+
+    <!-- v1.0 — 지금 화면의 글을 참고자료로 들고 글쓰기로 간다. 리더 화면에서만 보인다. -->
+    <item
+        android:id="@+id/action_handoff"
+        android:title="@string/action_handoff"
+        app:showAsAction="never" />
+
+    <!-- v1.6 — 지금 화면의 전체 제목·전체 주소를 보고 복사한다(제목을 눌러도 같은 시트가 열린다). -->
     <item
         android:id="@+id/action_page_info"
         android:icon="@drawable/ic_info"
         android:title="@string/action_page_info"
-        app:showAsAction="never" />
-
-    <!-- v1.0 — 지금 화면의 글을 글쓰기 슬롯으로 넘긴다. -->
-    <item
-        android:id="@+id/action_handoff"
-        android:title="@string/action_handoff"
         app:showAsAction="never" />
 
     <item

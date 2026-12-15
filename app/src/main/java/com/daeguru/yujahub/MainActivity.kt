@@ -34,6 +34,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -73,7 +74,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var topAddressBar: View
     private lateinit var topAddress: TextView
     private lateinit var topCopy: View
-    private lateinit var bottomTabs: BottomTabBar
     private lateinit var fab: FloatingActionButton
     private lateinit var exitButton: MaterialButton
     private lateinit var fabDragger: FabDragger
@@ -110,11 +110,22 @@ class MainActivity : AppCompatActivity() {
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
     private var immersive = false
+
+    /** 화면 키보드가 올라와 있는지(피드백 버튼 숨김용) — v1.1. */
+    private var keyboardVisible = false
     private var immersiveOptOutId: String? = null
     private var immersiveGameId: String? = null
 
-    /** 홈 탭에서 지금 열어 둔 카드(슬롯에 열린 앱). */
-    private var openedApp: MiniApp? = null
+    /**
+     * 슬롯(리더·글쓰기)마다 지금 열어 둔 카드 — v1.1.
+     *
+     * 하단 탭이 없어져 리더↔글쓰기를 홈 카드로 오가므로, 슬롯마다 어떤 앱이 열려 있는지
+     * 기억해 두었다가 같은 카드를 다시 누르면 새로 불러오지 않고 보던 자리로 돌아간다.
+     */
+    private val slotApps = HashMap<Int, MiniApp>()
+
+    /** 지금 화면 슬롯에 열린 카드(홈이면 null). */
+    private val openedApp: MiniApp? get() = slotApps[current]
 
     private val pageTitles = HashMap<WebView, String>()
 
@@ -155,12 +166,17 @@ class MainActivity : AppCompatActivity() {
                 finishFromBack()
                 return
             }
-            if (goBackWithWatchdog()) return
-            if (!isAtHome(webUrl(page.web), homeUrlOf(page.tab))) {
+            if (isInsideDetail(webUrl(page.web), current)) {
                 goHome()
                 return
             }
-            finishFromBack()
+            if (goBackWithWatchdog()) return
+            if (!isAtHome(webUrl(page.web), homeUrlAt(current))) {
+                goHome()
+                return
+            }
+            // v1.1 — 하단 탭이 없으니 앱 첫 화면에서 한 번 더 뒤로 가면 앱을 닫지 않고 홈(앱 목록)으로.
+            goHub()
         }
     }
 
@@ -192,23 +208,14 @@ class MainActivity : AppCompatActivity() {
         topAddressBar = findViewById(R.id.top_address_bar)
         topAddress = findViewById(R.id.text_top_address)
         topCopy = findViewById(R.id.btn_top_copy)
-        bottomTabs = findViewById(R.id.bottom_tabs)
         fab = findViewById(R.id.fab_feedback)
         exitButton = findViewById(R.id.btn_exit_immersive)
 
         tabs.forEach { tab -> pages.add(createPage(tab)) }
 
-        bottomTabs.setTabs(tabs)
-        bottomTabs.listener = object : BottomTabBar.Listener {
-            override fun onTabSelected(index: Int) {
-                selectTab(index)
-            }
-
-            override fun onTabReselected(index: Int) {
-                if (index != current) selectTab(index)
-                goHome()
-            }
-        }
+        // v1.1 — 하단 탭 줄을 없앴다. 홈은 툴바 ⌂, 글쓰기는 ⋮ 맨 위 「✍️ 글쓰기」, 리더는 홈 카드로 간다.
+        applyAddressBarSetting()
+        watchKeyboard()
 
         toolbar.setOnClickListener { showPageInfo() }
         topAddressBar.setOnClickListener { showPageInfo() }
@@ -221,13 +228,26 @@ class MainActivity : AppCompatActivity() {
 
         toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                R.id.action_hub -> {
+                    goHub()
+                    true
+                }
                 R.id.action_home -> {
                     goHome()
                     true
                 }
                 R.id.action_refresh -> {
                     val page = pages[current]
-                    if (page.web.visibility == View.VISIBLE) page.web.reload()
+                    if (page.web.visibility == View.VISIBLE) {
+                        page.web.reload()
+                    } else if (page.hub != null) {
+                        // 홈(앱 목록)에서 새로고침 = 레지스트리 새로 받기(예전 홈 맨 아래 칩).
+                        reloadRegistry()
+                    }
+                    true
+                }
+                R.id.action_writer -> {
+                    goWriter()
                     true
                 }
                 R.id.action_page_info -> {
@@ -278,6 +298,36 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         pages.getOrNull(current)?.web?.onResume()
+        // 설정 화면에서 「상단 주소 줄 보기」를 바꾸고 돌아왔을 수 있다.
+        applyAddressBarSetting()
+    }
+
+    /** v1.1 — 상단 주소 줄은 기본 숨김, 설정에서 켠 경우에만 보인다. */
+    private fun applyAddressBarSetting() {
+        if (!::topAddressBar.isInitialized) return
+        topAddressBar.visibility = if (DisplayPrefs.showAddressBar(this)) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * v1.1 — 키보드가 올라오면 피드백 버튼을 숨겨 입력 칸을 가리지 않게 한다.
+     * (adjustResize라 화면이 줄어들면 버튼이 입력 칸 바로 위에 떠 있게 된다.)
+     */
+    private fun watchKeyboard() {
+        // 루트가 fitsSystemWindows라 인셋이 자식까지 내려오지 않을 수 있다 — 레이아웃이 바뀔 때마다
+        // 창의 현재 인셋을 직접 읽는다.
+        container.viewTreeObserver.addOnGlobalLayoutListener {
+            val insets = ViewCompat.getRootWindowInsets(container) ?: return@addOnGlobalLayoutListener
+            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            if (keyboardVisible != imeVisible) {
+                keyboardVisible = imeVisible
+                syncFabVisibility()
+            }
+        }
+    }
+
+    /** 피드백 버튼은 몰입 모드도 키보드도 아닐 때만 보인다. */
+    private fun syncFabVisibility() {
+        fab.visibility = if (immersive || keyboardVisible) View.GONE else View.VISIBLE
     }
 
     // ---------------------------------------------------------------- 레지스트리
@@ -595,7 +645,6 @@ class MainActivity : AppCompatActivity() {
         pages.forEachIndexed { i, page ->
             page.refresh.visibility = if (i == index) View.VISIBLE else View.GONE
         }
-        bottomTabs.select(index)
         fab.contentDescription = feedbackDescription(tabs[index].title)
         refreshHeader()
         immersiveOptOutId = null
@@ -603,12 +652,20 @@ class MainActivity : AppCompatActivity() {
         updateNavState()
     }
 
-    /** 지금 탭의 첫 화면 주소 — 홈은 앱 목록이라 주소가 없다. */
-    private fun homeUrlOf(tab: ReaderTab): String = when {
-        tab.isHome -> ""
-        tab.isWriter -> writerHomeUrl
-        else -> readerHomeUrl
+    /**
+     * 이 슬롯의 첫 화면 주소 — 홈은 앱 목록이라 주소가 없다.
+     *
+     * v1.1 — 홈 카드로 연 앱이 있으면 그 앱의 첫 화면이다(예: 논문 덱 카드로 열었으면 논문 목록).
+     * 예전에는 리더 슬롯이면 무엇을 열었든 SF 데일리로 돌아갔다.
+     */
+    private fun homeUrlAt(index: Int): String {
+        val tab = tabs.getOrNull(index) ?: return ""
+        if (tab.isHome) return ""
+        slotApps[index]?.url?.takeIf { it.isNotBlank() }?.let { return it }
+        return if (tab.isWriter) writerHomeUrl else readerHomeUrl
     }
+
+    private fun hubIndex(): Int = tabs.indexOfFirst { it.isHome }
 
     private fun writerIndex(): Int = tabs.indexOfFirst { it.isWriter }
 
@@ -627,9 +684,16 @@ class MainActivity : AppCompatActivity() {
     private fun openApp(app: MiniApp) {
         val index = if (app.isWriter) writerIndex() else readerIndex()
         if (index < 0) return
-        openedApp = app
-        selectTab(index)
         val page = pages[index]
+        // v1.1 — 그 슬롯에 이미 열려 있는 앱이면 새로 불러오지 않고 보던 자리로 돌아간다.
+        if (app.url.isNotBlank() && isAlreadyOpen(index, app, webUrl(page.web))) {
+            slotApps[index] = app
+            selectTab(index)
+            Snackbar.make(container, getString(R.string.hub_resumed, app.title), Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        slotApps[index] = app
+        selectTab(index)
         if (app.url.isBlank()) return
         pendingHistoryClear = page.web
         page.web.loadUrl(app.url)
@@ -637,6 +701,35 @@ class MainActivity : AppCompatActivity() {
         Snackbar.make(container, getString(R.string.hub_opened, app.title), Snackbar.LENGTH_SHORT).show()
         applyImmersiveForUrl(app.url)
         updateNavState()
+    }
+
+    /**
+     * 그 슬롯에 이 앱이 이미 열려 있는지 — 같은 카드로 열었거나(아직 다른 카드를 열지 않음),
+     * 슬롯이 처음부터 이 앱 안의 화면을 보여 주고 있으면 true.
+     */
+    private fun isAlreadyOpen(index: Int, app: MiniApp, url: String?): Boolean {
+        if (url.isNullOrBlank() || url == ABOUT_BLANK) return false
+        val opened = slotApps[index]
+        if (opened != null) return opened.id == app.id
+        return AppUrls.isInside(url, app.url)
+    }
+
+    /** v1.1 — 툴바 ⌂ 「홈」: 앱 목록으로 간다. 리더·글쓰기 화면은 그대로 두어 돌아오면 보던 자리다. */
+    private fun goHub() {
+        if (immersive) setImmersiveChrome(false)
+        val index = hubIndex()
+        if (index < 0) return
+        selectTab(index)
+    }
+
+    /** v1.1 — ⋮ 「✍️ 글쓰기」: 쓰던 글 그대로 글쓰기 화면으로(새로 불러오지 않는다). */
+    internal fun goWriter() {
+        val index = writerIndex()
+        if (index < 0) {
+            Snackbar.make(container, R.string.handoff_no_writer, Snackbar.LENGTH_LONG).show()
+            return
+        }
+        selectTab(index)
     }
 
     // ---------------------------------------------------------------- 리더 → 글쓰기 (v1.0)
@@ -717,7 +810,23 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val page = pages.getOrNull(current) ?: return
-        if (!goBackWithWatchdog()) goHome()
+        if (page.hub != null) return
+        // v1.1 — 논문 덱 같은 상세 화면 안이면 슬라이드를 하나씩 되짚지 않고 곧장 목록으로.
+        if (isInsideDetail(webUrl(page.web), current)) {
+            goHome()
+            return
+        }
+        if (goBackWithWatchdog()) return
+        // 히스토리 끝 — 앱 첫 화면이 아니면 첫 화면으로, 이미 첫 화면이면 홈(앱 목록)으로.
+        if (!isAtHome(webUrl(page.web), homeUrlAt(current))) goHome() else goHub()
+    }
+
+    /** 지금 화면이 열린 앱의 `detailPathPrefix` 아래 상세 화면인지(대구루 리더 v1.6에서 되살림). */
+    private fun isInsideDetail(url: String?, index: Int): Boolean {
+        if (url.isNullOrBlank()) return false
+        val prefix = slotApps[index]?.detailPathPrefix ?: return false
+        if (isAtHome(url, homeUrlAt(index))) return false
+        return AppUrls.isUnderPath(url, prefix)
     }
 
     /** 히스토리가 있으면 뒤로 간다. 실제로 이동을 시도했으면 true. */
@@ -756,14 +865,15 @@ class MainActivity : AppCompatActivity() {
     private fun goHome() {
         val page = pages.getOrNull(current) ?: return
         if (page.hub != null) {
-            openedApp = null
+            // 홈(앱 목록)의 「이 화면 처음」은 목록 맨 위로.
+            page.hub.smoothScrollTo(0, 0)
             refreshHeader()
             setImmersiveChrome(false)
             updateNavState()
             return
         }
         val web = page.web
-        val home = homeUrlOf(page.tab)
+        val home = homeUrlAt(current)
         if (home.isBlank()) return
 
         if (isAtHome(webUrl(web), home)) {
@@ -778,7 +888,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        Snackbar.make(container, getString(R.string.home_hint, page.tab.title), Snackbar.LENGTH_SHORT).show()
+        Snackbar.make(
+            container,
+            getString(R.string.home_hint, openedApp?.title ?: page.tab.title),
+            Snackbar.LENGTH_SHORT
+        ).show()
         pendingHistoryClear = web
         web.loadUrl(home)
         web.postDelayed({
@@ -882,14 +996,30 @@ class MainActivity : AppCompatActivity() {
     private fun updateNavState() {
         val page = pages.getOrNull(current) ?: return
         val web = page.web
+        updateMenuItems(page)
         if (page.hub != null) {
-            toolbar.navigationContentDescription = getString(R.string.action_back_hub)
+            // v1.1 — 홈(앱 목록)이 맨 처음 화면이라 ← 는 숨긴다(뒤로가기 키는 앱을 닫는다).
+            toolbar.navigationIcon = null
             return
         }
+        if (toolbar.navigationIcon == null) toolbar.navigationIcon = tintedIcon(R.drawable.ic_arrow_back)
         toolbar.navigationContentDescription = when {
+            isInsideDetail(webUrl(web), current) -> getString(R.string.action_back_list)
             canGoBack(web) -> getString(R.string.action_back)
             else -> getString(R.string.action_back_home)
         }
+    }
+
+    /**
+     * v1.1 — ⋮ 메뉴 항목 표시. 「✍️ 글쓰기」는 글쓰기 화면이 아닐 때 어디서나,
+     * 「📎 이 글 들고 글쓰기」는 리더 화면(글이 보이는 웹 화면)에서만 보인다.
+     */
+    private fun updateMenuItems(page: Page) {
+        val menu = toolbar.menu ?: return
+        val onWriter = page.tab.isWriter
+        val readerVisible = !page.tab.isHome && !onWriter && page.web.visibility == View.VISIBLE
+        menu.findItem(R.id.action_writer)?.isVisible = !onWriter
+        menu.findItem(R.id.action_handoff)?.isVisible = readerVisible
     }
 
     // ---------------------------------------------------------------- 몰입(풀스크린) 모드
@@ -924,8 +1054,7 @@ class MainActivity : AppCompatActivity() {
         if (immersive == on) return
         immersive = on
         appBar.visibility = if (on) View.GONE else View.VISIBLE
-        bottomTabs.visibility = if (on) View.GONE else View.VISIBLE
-        fab.visibility = if (on) View.GONE else View.VISIBLE
+        syncFabVisibility()
         exitButton.visibility = if (on) View.VISIBLE else View.GONE
         pages.getOrNull(current)?.web?.let { web -> applyGameWebSettings(web, on) }
         hideStatusBar(on)
@@ -1002,7 +1131,7 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------- 아이콘 색
 
     private fun tintToolbarIcons() {
-        listOf(R.id.action_home, R.id.action_refresh, R.id.action_page_info, R.id.action_settings)
+        listOf(R.id.action_hub, R.id.action_home, R.id.action_refresh, R.id.action_page_info, R.id.action_settings)
             .forEach { id ->
                 val item = toolbar.menu.findItem(id) ?: return@forEach
                 val icon = item.icon?.mutate() ?: return@forEach
@@ -1157,6 +1286,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     internal fun currentWebView(): WebView? = pages.getOrNull(current)?.web
+
+    /** 지금 보이는 슬롯(홈·리더·글쓰기) — 테스트에서 어느 화면인지 확인할 때 쓴다. */
+    internal fun currentTab(): ReaderTab = tabs[current]
 
     internal fun openedMiniApp(): MiniApp? = openedApp
 

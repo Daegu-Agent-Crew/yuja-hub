@@ -28,7 +28,12 @@ data class MiniApp(
     val kind: String = KIND_APP,
     val badge: String? = null,
     val featured: Boolean = false,
-    val children: List<MiniApp> = emptyList()
+    val children: List<MiniApp> = emptyList(),
+    /**
+     * 이 경로 아래는 「상세 화면」(예: 논문 덱 한 편) — ← 한 번이면 이 앱의 첫 화면(목록)으로 나간다.
+     * 대구루 리더 v1.6의 `ReaderTab.detailPathPrefix`를 레지스트리 필드로 되살린 것. 없으면 null.
+     */
+    val detailPathPrefix: String? = null
 ) {
     val isGroup: Boolean get() = kind == KIND_GROUP || children.isNotEmpty()
     val isWriter: Boolean get() = slot == SLOT_WRITER || kind == KIND_WRITER
@@ -143,7 +148,8 @@ object RegistryParser {
             },
             badge = item.optString("badge", "").trim().takeIf { it.isNotEmpty() },
             featured = item.optBoolean("featured", false),
-            children = children
+            children = children,
+            detailPathPrefix = item.optString("detailPathPrefix", "").trim().takeIf { it.isNotEmpty() }
         )
     }
 }

@@ -21,10 +21,13 @@
     <string name="hub_registry_reloaded">레지스트리를 새로 받았습니다 · 앱 %1$d개</string>
     <string name="hub_registry_reload_failed">레지스트리를 새로 받지 못해 저장된 목록을 쓰고 있습니다</string>
     <string name="hub_opened">%1$s 열었습니다</string>
+    <string name="hub_resumed">%1$s · 보던 자리로 돌아왔습니다</string>
 
     <!-- v1.6 — 상단 제목·주소 상세와 주소 복사 -->
     <string name="action_page_info">화면 정보 · 주소 복사</string>
-    <string name="action_handoff">✍️ 이 글로 글쓰기</string>
+    <string name="action_handoff">📎 이 글 들고 글쓰기</string>
+    <string name="action_writer">✍️ 글쓰기</string>
+    <string name="action_hub">홈 · 앱 목록</string>
     <string name="page_info_title">화면 정보</string>
     <string name="page_info_full_address">전체 주소</string>
     <string name="page_info_repo_detected">URL에서 감지</string>
@@ -42,7 +45,7 @@
     <string name="page_info_where">%1$s · %2$s (%3$s)</string>
 
     <!-- 리더 → 글쓰기 원터치 전달 -->
-    <string name="handoff_button">✍️ 이 글로 글쓰기</string>
+    <string name="handoff_button">📎 이 글 들고 글쓰기</string>
     <string name="handoff_note">지금 화면의 제목·주소·본문을 글쓰기 앱에 참고자료로 넘깁니다.</string>
     <string name="handoff_collecting">화면의 글을 모으는 중…</string>
     <string name="handoff_failed">이 화면에서는 글을 모으지 못했습니다</string>
@@ -59,9 +62,9 @@
     <string name="feedback_drag_hint">끌어서 옮길 수 있음</string>
     <string name="action_back">뒤로</string>
     <string name="action_back_list">목록으로</string>
-    <string name="action_back_home">뒤로 · 갈 곳이 없으면 탭 처음으로</string>
+    <string name="action_back_home">뒤로 · 갈 곳이 없으면 홈(앱 목록)으로</string>
     <string name="back_fallback">이전 화면으로 넘어가지 못해 탭 처음 화면으로 이동했습니다</string>
-    <string name="action_home">탭 처음으로</string>
+    <string name="action_home">이 화면 처음</string>
     <string name="action_refresh">새로고침</string>
     <string name="action_settings">설정 · 키 금고</string>
 
@@ -92,6 +95,11 @@
     <string name="settings_cleared">금고를 비웠습니다.</string>
     <string name="settings_get_gemini">Gemini 키 발급 페이지 열기 →</string>
     <string name="settings_get_pat">GitHub 토큰 발급 페이지 열기 →</string>
+    <string name="settings_display_title">화면</string>
+    <string name="settings_show_address_bar">상단 주소 줄 보기</string>
+    <string name="settings_show_address_bar_hint">꺼 두면 읽고 쓰는 칸이 넓어집니다. 주소는 제목을 누르거나 ⋮ → 화면 정보에서 볼 수 있습니다.</string>
+    <string name="settings_registry_title">앱 목록(레지스트리)</string>
+    <string name="settings_registry_hint">홈 화면에서 새로고침을 누르면 앱 목록을 새로 받습니다.</string>
     <string name="settings_trusted_note">이 키는 다음 화면에만 전달됩니다: daegu-agent-crew.github.io, sfex11.github.io, file://, localhost.</string>
 
     <string name="error_need_text">피드백 내용을 입력해 주세요.</string>

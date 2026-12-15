@@ -25,6 +25,7 @@
         <!--
           v1.6 — 지금 보고 있는 페이지의 실제 주소. 페이지 안을 누를 때마다(해시·SPA 포함) 이 줄이 따라 바뀝니다.
           줄을 누르면 화면 정보 시트, 오른쪽 복사 아이콘을 누르면 바로 클립보드로 복사합니다.
+          v1.1 — 기본은 숨김(설정 「상단 주소 줄 보기」로 켠다). 주소는 제목을 눌러도 볼 수 있다.
         -->
         <LinearLayout
             android:id="@+id/top_address_bar"
@@ -36,7 +37,8 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingEnd="6dp">
+            android:paddingEnd="6dp"
+            android:visibility="gone">
 
             <TextView
                 android:id="@+id/text_top_address"
@@ -106,9 +108,6 @@
             app:cornerRadius="18dp" />
     </FrameLayout>
 
-    <com.daeguru.yujahub.BottomTabBar
-        android:id="@+id/bottom_tabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+    <!-- v1.1 — 하단 홈·리더·글쓰기 탭 줄을 없앴다. 홈은 상단 툴바, 글쓰기는 ⋮ 메뉴 맨 위에서 간다. -->
 
 </LinearLayout>

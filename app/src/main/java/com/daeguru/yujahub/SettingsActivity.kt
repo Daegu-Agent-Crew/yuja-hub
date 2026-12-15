@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 
@@ -54,6 +55,18 @@ class SettingsActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btn_save_keys).setOnClickListener { saveKeys() }
         findViewById<MaterialButton>(R.id.btn_clear_keys).setOnClickListener { confirmClear() }
+
+        // v1.1 — 화면 설정. 바꾸면 바로 저장하고, 메인 화면은 돌아올 때(onResume) 다시 읽는다.
+        // 키가 바뀐 것은 아니므로 결과(RESULT_OK)는 건드리지 않는다 — 글쓰기 화면을 새로고침하지 않게.
+        findViewById<MaterialSwitch>(R.id.switch_address_bar).apply {
+            isChecked = DisplayPrefs.showAddressBar(this@SettingsActivity)
+            setOnCheckedChangeListener { _, checked ->
+                DisplayPrefs.setShowAddressBar(this@SettingsActivity, checked)
+            }
+        }
+        findViewById<TextView>(R.id.link_registry).setOnClickListener {
+            open(RegistryLoader.DEFAULT_URL)
+        }
 
         renderStatus()
     }
