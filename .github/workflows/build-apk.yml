@@ -29,6 +29,21 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # 디버그 APK는 ~/.android/debug.keystore로 서명된다. 러너는 매번 새 키를 만들기 때문에,
+      # 저장소 시크릿 DEBUG_KEYSTORE_BASE64(키스토어 파일을 base64로 바꾼 값)가 있으면 그 키를 써서
+      # 휴대폰에 깔린 앱 위로 업데이트 설치가 되게 한다. 시크릿이 없으면 새 키로 서명한다.
+      - name: Restore debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+            echo "고정 디버그 키로 서명합니다."
+          else
+            echo "::warning::DEBUG_KEYSTORE_BASE64 시크릿이 없어 새 디버그 키로 서명합니다. 이전에 깐 앱 위로는 업데이트 설치가 안 될 수 있습니다."
+          fi
+
       - name: Unit tests
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
@@ -66,7 +81,7 @@ jobs:
             - 설정에서 Gemini 키 · GitHub PAT를 한 번만 넣으면 앱 안의 모든 화면이 같은 키를 씁니다.
 
             **리더 → 글쓰기**
-            - 화면 정보 시트의 「✍️ 이 글로 글쓰기」로 지금 글을 글쓰기 슬롯에 넘깁니다.
+            - 리더 화면의 ⋮ 메뉴 「📎 이 글 들고 글쓰기」로 지금 글을 글쓰기 슬롯에 넘깁니다.
 
             빌드: `${{ github.sha }}`
           files: app/build/outputs/apk/debug/app-debug.apk
