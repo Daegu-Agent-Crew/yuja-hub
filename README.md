@@ -150,12 +150,15 @@ app/src/main/java/com/daeguru/yujahub/
   RepoResolver/GameMode/ScreenInfo/GitHubIssues
 docs/registry.json     앱 목록(여기가 앱의 홈 화면 재료)
 docs/index.html        랜딩 페이지
-docs/writer/           글쓰기 슬롯(금고 키 + 핸드오프 수신)
+docs/writer/           글쓰기 슬롯 — 「AI와 글쓰기 심플」 v3.4.1 화면 + 유자 허브 연결
+  src/ai-progress.js   AI 작업 진행 창(일 이름 · Gemini 요청 · 503/대체 모델 · 답 받음 · 초)
+  src/yuja-bridge.js   키 금고 → 설정, 리더에서 넘긴 글 → 참고 자료·★보관함
+tools/writer-smoke/    글쓰기 슬롯 브라우저 점검(CI: writer-web.yml)
 ```
 
 ## 다음 후보
 
-- 글쓰기 슬롯과 `ai-writing-app` v3.x의 결합(현재 저장소가 비공개·무료 플랜이라 Pages 불가) — #4
+- 글쓰기 슬롯의 안드로이드 전용 기능(음성 입력, 앱 웹 검색, 원문 자동 읽기, 파일 저장·공유, 화면 캡처) 브리지
 - 앱마다 WebView를 따로 두어 여러 앱의 읽던 위치를 모두 지키기
 - 스크롤하면 툴바 접기
 - 레지스트리에 `loginRequired`·`badge` 색 등 표시 규칙 추가
