@@ -111,8 +111,12 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 - 서명: `~/.android/debug.keystore`(없으면 새로 만들어 **같은 키를 계속 쓴다**)
 - 산출물: `app/build/outputs/apk/debug/app-debug.apk`
 
-CI 사본은 `ci/build-apk.yml`에 있다. 저장소 토큰에 `workflows` 권한이 없어
-`.github/workflows/`로 옮기는 것은 웹 편집기나 `workflows` 권한이 있는 PAT로 해야 한다.
+GitHub Actions:
+
+- `.github/workflows/android-ci.yml` — PR마다 단위 테스트와 디버그 APK 빌드.
+- `.github/workflows/build-apk.yml` — `main`에 푸시될 때 테스트·빌드 후 `latest-debug` 릴리스에 APK를 올린다(수동 실행도 됨).
+- 러너는 매번 새 디버그 키를 만든다. 휴대폰에 깔린 앱 위로 업데이트 설치가 되게 하려면 쓰던
+  `debug.keystore`를 base64로 바꿔 저장소 시크릿 `DEBUG_KEYSTORE_BASE64`에 넣는다(`base64 -w0 ~/.android/debug.keystore`).
 
 ## 테스트
 
