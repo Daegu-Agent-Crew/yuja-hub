@@ -45,6 +45,9 @@
 
   var MAX_ROWS = 7;
   var HIDE_AFTER_MS = 3500;
+  /* 앱은 「맥락 모으기 → 목차 → 제목」처럼 일을 잇달아 부른다. 일 사이의 아주 짧은 빈틈에서
+     창을 끝내 버리면 단계가 매번 새로 시작되므로, 잠깐 기다렸다가 끝을 선언한다. */
+  var SETTLE_MS = 600;
 
   /* ── 상태 ── */
   var run = null;      // 지금 보이는 한 번의 작업 묶음
@@ -52,18 +55,21 @@
   var seq = 0;
   var ticker = null;
   var hideTimer = null;
+  var settleTimer = null;
 
   function now() { return Date.now(); }
   function secs(ms) { return Math.max(0, Math.round(ms / 1000)); }
 
   function startRun(label) {
     clearTimeout(hideTimer);
+    clearTimeout(settleTimer);
     run = { label: label, start: now(), steps: [], open: 0, error: "", finished: false };
     ensurePanel();
     if (!ticker) ticker = setInterval(paint, 1000);
   }
 
   function addStep(label, detail) {
+    clearTimeout(settleTimer);
     if (!run || run.finished) startRun(label);
     var step = { id: ++seq, label: label, detail: detail || "", state: "run", start: now(), end: 0 };
     run.steps.push(step);
@@ -85,6 +91,12 @@
 
   function maybeFinish() {
     if (!run || run.open > 0 || depth > 0) return;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(finish, SETTLE_MS);
+  }
+
+  function finish() {
+    if (!run || run.open > 0 || depth > 0 || run.finished) return;
     run.finished = true;
     run.end = now();
     paint();
@@ -164,7 +176,7 @@
     if (run.finished) {
       head.textContent = run.error
         ? "멈췄어요 · " + total + "초 — " + run.error
-        : "끝났어요 · " + total + "초 · " + run.label;
+        : "끝났어요 · " + total + "초 · " + run.steps.length + "단계";
     } else {
       head.textContent = "AI 작업 중 · " + total + "초 — " + (current ? current.label : run.label);
     }
