@@ -1,0 +1,65 @@
+/* yuja-hub.css — 유자 허브에서 더한 것: AI 진행 창, 핸드오프 안내, 키 금고 안내 */
+
+.ai-progress {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 12px;
+  z-index: 60;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 9px 11px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font: 13px/1.45 var(--font);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.ai-progress.show { opacity: 1; transform: none; pointer-events: auto; }
+.ai-progress.done { border-color: var(--green); }
+.ai-progress.failed { border-color: var(--danger); }
+
+.aip-top { display: flex; align-items: flex-start; gap: 8px; }
+.aip-head { flex: 1; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.ai-progress.failed .aip-head { color: var(--danger); }
+.ai-progress.done .aip-head { color: var(--green); }
+.aip-close {
+  border: 0; background: transparent; color: var(--ink-faint);
+  font-size: 14px; line-height: 1; padding: 2px 4px; cursor: pointer;
+}
+
+.aip-steps { list-style: none; margin: 6px 0 0; padding: 0; max-height: 38vh; overflow-y: auto; }
+.aip-step, .aip-more { display: flex; gap: 6px; align-items: baseline; padding: 1px 0; color: var(--ink-soft); }
+.aip-more { color: var(--ink-faint); font-size: 12px; }
+.aip-icon { width: 1.3em; flex: none; text-align: center; }
+.aip-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.aip-time { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-faint); font-size: 12px; }
+.aip-step.run { color: var(--ink); }
+.aip-step.run .aip-icon { animation: aip-pulse 1.2s ease-in-out infinite; }
+.aip-step.ok .aip-icon { color: var(--green); }
+.aip-step.warn .aip-icon { color: var(--amber); }
+.aip-step.err { color: var(--danger); }
+.aip-hint { margin-top: 5px; font-size: 12px; color: var(--amber); }
+
+@keyframes aip-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .ai-progress { transition: none; }
+  .aip-step.run .aip-icon { animation: none; }
+}
+
+.yuja-notice {
+  position: fixed; left: 12px; right: 12px; top: 12px; z-index: 70;
+  max-width: 520px; margin: 0 auto; padding: 10px 12px;
+  border-radius: 12px; background: var(--user-bubble); color: var(--user-ink);
+  font: 13px/1.45 var(--font); box-shadow: var(--shadow);
+  transition: opacity .3s ease;
+}
+.yuja-notice.out { opacity: 0; }
+
+.yuja-vault-note { margin: 4px 0 8px; }
+.yuja-vault-note .btn { margin-left: 4px; }

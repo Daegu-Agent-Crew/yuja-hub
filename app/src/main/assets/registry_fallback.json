@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T07:00:00+09:00",
+  "updatedAt": "2026-12-16T15:40:00+09:00",
   "owner": "Daegu-Agent-Crew",
   "note": "유자 허브 앱 목록. 이 파일 한 줄을 고치면 APK를 다시 빌드하지 않고도 앱 안 홈 화면에 새 앱이 생깁니다. slot: reader|writer, kind: app|game|writer|group",
   "apps": [
@@ -63,7 +63,7 @@
       "id": "writer",
       "emoji": "✍️",
       "title": "AI와 글쓰기",
-      "subtitle": "금고의 Gemini 키로 쓰고, 리더에서 보던 글을 그대로 받아 씁니다",
+      "subtitle": "주제 → 목차 → 원고 → AI 대화. AI가 지금 하는 일을 단계별로 보여 줍니다",
       "url": "https://daegu-agent-crew.github.io/yuja-hub/writer/",
       "repo": "yuja-hub",
       "slot": "writer",

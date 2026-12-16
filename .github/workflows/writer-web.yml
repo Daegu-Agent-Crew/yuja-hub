@@ -1,0 +1,45 @@
+name: Writer web
+
+on:
+  pull_request:
+    paths:
+      - 'docs/writer/**'
+      - 'tools/writer-smoke/**'
+      - '.github/workflows/writer-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright Chromium
+        working-directory: tools/writer-smoke
+        run: |
+          npm install --no-save --no-package-lock playwright@1.48.2
+          npx playwright install --with-deps chromium
+
+      - name: Syntax check
+        run: for f in docs/writer/src/*.js; do node --check "$f"; done
+
+      - name: Writer smoke test
+        working-directory: tools/writer-smoke
+        run: node writer-smoke.js
+
+      - name: Upload screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: writer-progress-screenshot
+          path: tools/writer-smoke/writer-progress.png
+          if-no-files-found: ignore
