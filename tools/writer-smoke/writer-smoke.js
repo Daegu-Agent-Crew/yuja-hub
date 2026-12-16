@@ -60,6 +60,13 @@ function bridges(opts) {
     };`;
 }
 
+/* 키가 빠져 있으면 앱이 시작하자마자 설정 화면을 연다(원래 앱과 같은 동작). 점검을 이어 가려면 닫는다. */
+async function closeSettingsIfOpen(page) {
+  const open = await page.isVisible("#settings-modal:not(.hidden)").catch(() => false);
+  if (open) await page.click('[data-close="settings"]');
+  return open;
+}
+
 async function main() {
   const server = await serve();
   const base = "http://127.0.0.1:" + server.address().port + "/writer/";
@@ -82,6 +89,8 @@ async function main() {
 
     const notice = await page.waitForSelector(".yuja-notice", { timeout: 3000 }).then((n) => n.textContent()).catch(() => "");
     check("핸드오프 안내가 뜬다", /리더에서 고른 글/.test(notice), notice);
+    const settingsOpened = await closeSettingsIfOpen(page);
+    check("키가 없으면 설정 화면이 열리고 금고 안내가 붙는다", !settingsOpened || await page.$(".yuja-vault-note") !== null);
     const lib = await page.evaluate(() => {
       const d = JSON.parse(localStorage.getItem(window.WC.LS_KEY) || "{}");
       return (d.vault && d.vault.library) || [];
@@ -136,9 +145,9 @@ async function main() {
     check("금고의 Gemini 키가 설정에 채워진다", settings.geminiKey === "test-gemini-key");
     check("금고의 GitHub PAT가 설정에 채워진다", settings.ghPat === "test-pat");
 
-    await page.evaluate(() => { const m = document.querySelector(".modal.open, dialog[open]"); if (m && m.close) m.close(); });
+    check("두 키가 다 있으면 설정 화면이 열리지 않는다", !(await closeSettingsIfOpen(page)));
     await page.fill("#home-line", "오늘 배운 것");
-    await page.click("#home-go", { force: true });
+    await page.click("#home-go");
     await page.waitForSelector("#ai-progress.show", { timeout: 5000 });
     await page.waitForFunction(() => /Gemini에 요청 보냄/.test(document.querySelector("#ai-progress").textContent), null, { timeout: 8000 })
       .then(() => check("‘Gemini에 요청 보냄 · 모델’ 단계", true))
