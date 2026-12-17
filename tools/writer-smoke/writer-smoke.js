@@ -89,6 +89,7 @@ async function main() {
 
     const notice = await page.waitForSelector(".yuja-notice", { timeout: 3000 }).then((n) => n.textContent()).catch(() => "");
     check("핸드오프 안내가 뜬다", /리더에서 고른 글/.test(notice), notice);
+    check("웹 앱의 💬 피드백 버튼이 없다(앱 버튼과 중복, 이슈 #8)", (await page.$("#btn-feedback")) === null);
     const settingsOpened = await closeSettingsIfOpen(page);
     check("키가 없으면 설정 화면이 열리고 금고 안내가 붙는다", !settingsOpened || await page.$(".yuja-vault-note") !== null);
     const lib = await page.evaluate(() => {
